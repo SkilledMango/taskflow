@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskFlow.Api", "TaskFlow.Api\TaskFlow.Api.csproj", "{508E63DD-BE18-4B5D-857B-595D18BF5401}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskFlow.Tests", "TaskFlow.Tests\TaskFlow.Tests.csproj", "{92E38EFA-F375-4F57-BB6F-23F3C76CD3D3}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{508E63DD-BE18-4B5D-857B-595D18BF5401}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{508E63DD-BE18-4B5D-857B-595D18BF5401}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{508E63DD-BE18-4B5D-857B-595D18BF5401}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{508E63DD-BE18-4B5D-857B-595D18BF5401}.Release|Any CPU.Build.0 = Release|Any CPU
+		{92E38EFA-F375-4F57-BB6F-23F3C76CD3D3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{92E38EFA-F375-4F57-BB6F-23F3C76CD3D3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{92E38EFA-F375-4F57-BB6F-23F3C76CD3D3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{92E38EFA-F375-4F57-BB6F-23F3C76CD3D3}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
