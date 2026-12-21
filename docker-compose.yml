@@ -1,0 +1,26 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      # Override the dev signing key outside local development.
+      Jwt__Key: "taskflow-dev-signing-key-change-me-in-production-0123456789"
+      ConnectionStrings__DefaultConnection: "Data Source=/app/data/taskflow.db"
+    volumes:
+      - taskflow-data:/app/data
+    working_dir: /app
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  taskflow-data:
