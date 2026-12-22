@@ -2,7 +2,8 @@
   --bg: #f4f6fb;
   --surface: #ffffff;
   --text: #1c2430;
-  --muted: #68738a;
+  /* Muted text must stay >= 4.5:1 on --bg (WCAG AA); axe-checked in taskflow-e2e. */
+  --muted: #5f6a80;
   --border: #dde3ee;
   --accent: #3556e8;
   --accent-dark: #2a45c4;
