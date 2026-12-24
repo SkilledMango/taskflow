@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, api } from '../api';
 import type { TaskInput, TaskItem, TaskPriority, TaskStatus } from '../types';
 import TaskCard from '../components/TaskCard';
@@ -24,7 +24,13 @@ export default function TasksPage({ email, onSignOut }: TasksPageProps) {
   const [statusFilter, setStatusFilter] = useState<TaskStatus | ''>('');
   const [priorityFilter, setPriorityFilter] = useState<TaskPriority | ''>('');
 
+  // Monotonic load id: overlapping loads (e.g. a create's reload racing a
+  // filter change) must not let a slower, staler response overwrite the
+  // board. Only the most recent load may write state.
+  const loadId = useRef(0);
+
   const load = useCallback(async () => {
+    const id = ++loadId.current;
     setLoading(true);
     setError(null);
     try {
@@ -32,15 +38,17 @@ export default function TasksPage({ email, onSignOut }: TasksPageProps) {
         statusFilter || undefined,
         priorityFilter || undefined,
       );
+      if (id !== loadId.current) return;
       setTasks(data);
     } catch (err) {
+      if (id !== loadId.current) return;
       if (err instanceof ApiError && err.status === 401) {
         onSignOut();
         return;
       }
       setError(err instanceof Error ? err.message : 'Could not load tasks.');
     } finally {
-      setLoading(false);
+      if (id === loadId.current) setLoading(false);
     }
   }, [statusFilter, priorityFilter, onSignOut]);
 
@@ -48,30 +56,53 @@ export default function TasksPage({ email, onSignOut }: TasksPageProps) {
     void load();
   }, [load]);
 
+  // Handlers reload through the latest `load` so a mutation that finishes
+  // after a filter change reloads with the current filters, not the
+  // filters captured when the handler was created.
+  const loadRef = useRef(load);
+  loadRef.current = load;
+
   async function handleCreate(input: TaskInput) {
     await api.createTask(input);
-    await load();
+    await loadRef.current();
   }
 
   async function handleUpdate(id: number, input: TaskInput) {
     await api.updateTask(id, input);
-    await load();
+    await loadRef.current();
+  }
+
+  // Card actions (advance/delete) have no form to show errors in, so
+  // failures surface in the board-level error banner. Without this catch
+  // a failed request was an unhandled rejection: the card just did nothing.
+  async function handleCardAction(action: () => Promise<void>) {
+    setError(null);
+    try {
+      await action();
+      await loadRef.current();
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        onSignOut();
+        return;
+      }
+      setError(err instanceof Error ? err.message : 'Something went wrong.');
+    }
   }
 
   async function handleDelete(id: number) {
-    await api.deleteTask(id);
-    await load();
+    await handleCardAction(() => api.deleteTask(id));
   }
 
   async function handleStatusChange(task: TaskItem, status: TaskStatus) {
-    await api.updateTask(task.id, {
-      title: task.title,
-      description: task.description,
-      status,
-      priority: task.priority,
-      dueDate: task.dueDate,
+    await handleCardAction(async () => {
+      await api.updateTask(task.id, {
+        title: task.title,
+        description: task.description,
+        status,
+        priority: task.priority,
+        dueDate: task.dueDate,
+      });
     });
-    await load();
   }
 
   return (
